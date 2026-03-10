@@ -1,0 +1,549 @@
+<!DOCTYPE html><html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gerador de eBook 80 Páginas</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #111827;
+      --card: #1f2937;
+      --soft: #334155;
+      --line: #475569;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --accent: #22c55e;
+      --accent-2: #38bdf8;
+      --paper: #ffffff;
+      --ink: #111827;
+    }* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  background: linear-gradient(135deg, #020617, #0f172a 45%, #111827);
+  color: var(--text);
+}
+
+.app {
+  display: grid;
+  grid-template-columns: 360px 1fr;
+  min-height: 100vh;
+}
+
+.sidebar {
+  background: rgba(15, 23, 42, 0.94);
+  border-right: 1px solid rgba(255,255,255,0.08);
+  padding: 20px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: auto;
+}
+
+.brand {
+  font-size: 24px;
+  font-weight: 800;
+  margin-bottom: 6px;
+  letter-spacing: .3px;
+}
+
+.subtitle {
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 18px;
+  line-height: 1.5;
+}
+
+.panel {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 16px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.panel h3 {
+  margin: 0 0 12px;
+  font-size: 15px;
+  color: #fff;
+}
+
+label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  margin: 10px 0 6px;
+  color: #e2e8f0;
+}
+
+input, textarea, select {
+  width: 100%;
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 10px;
+  background: rgba(255,255,255,0.06);
+  color: #fff;
+  padding: 10px 12px;
+  font-size: 14px;
+  outline: none;
+}
+
+textarea { resize: vertical; min-height: 88px; }
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.buttons {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+button {
+  border: 0;
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform .15s ease, opacity .15s ease;
+}
+
+button:hover { transform: translateY(-1px); }
+
+.primary { background: linear-gradient(90deg, var(--accent), #16a34a); color: #052e16; }
+.secondary { background: linear-gradient(90deg, var(--accent-2), #0ea5e9); color: #082f49; }
+.ghost { background: rgba(255,255,255,0.08); color: white; }
+
+.main {
+  padding: 24px;
+  overflow: auto;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.topbar .info {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.book-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  align-items: center;
+}
+
+.page {
+  width: 794px;
+  min-height: 1123px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 16px 40px rgba(0,0,0,0.28);
+  border-radius: 10px;
+  position: relative;
+  padding: 72px 64px 80px;
+  overflow: hidden;
+  page-break-after: always;
+}
+
+.page.cover {
+  background: linear-gradient(180deg, #0f172a, #1e293b 60%, #111827);
+  color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.page.cover h1 {
+  font-size: 40px;
+  margin: 0 0 18px;
+  line-height: 1.15;
+}
+
+.page.cover h2 {
+  font-size: 20px;
+  font-weight: 500;
+  color: #cbd5e1;
+  margin: 0 0 28px;
+  line-height: 1.5;
+}
+
+.author {
+  font-size: 18px;
+  font-weight: 700;
+  margin-top: 24px;
+  color: #86efac;
+}
+
+.chapter-badge {
+  display: inline-block;
+  padding: 8px 12px;
+  background: #e2e8f0;
+  color: #0f172a;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  margin-bottom: 14px;
+}
+
+.page h3 {
+  font-size: 30px;
+  margin: 0 0 14px;
+  line-height: 1.2;
+}
+
+.page p {
+  font-size: 18px;
+  line-height: 1.85;
+  margin: 0 0 16px;
+  white-space: pre-wrap;
+}
+
+.toc-list {
+  margin-top: 18px;
+  display: grid;
+  gap: 10px;
+}
+
+.toc-item {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px dashed #94a3b8;
+  padding-bottom: 8px;
+  font-size: 17px;
+}
+
+.page-number {
+  position: absolute;
+  bottom: 28px;
+  right: 34px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #64748b;
+}
+
+.editable-tag {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  font-size: 11px;
+  font-weight: 800;
+  background: #dcfce7;
+  color: #14532d;
+  border-radius: 999px;
+  padding: 6px 10px;
+}
+
+.hint {
+  font-size: 12px;
+  color: #cbd5e1;
+  line-height: 1.5;
+  margin-top: 8px;
+}
+
+.mini {
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+@media (max-width: 1180px) {
+  .app { grid-template-columns: 1fr; }
+  .sidebar {
+    position: relative;
+    height: auto;
+    border-right: none;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .page {
+    width: 100%;
+    max-width: 794px;
+  }
+}
+
+@media print {
+  body { background: white; }
+  .sidebar, .topbar { display: none !important; }
+  .main { padding: 0; }
+  .page {
+    width: 210mm;
+    min-height: 297mm;
+    border-radius: 0;
+    box-shadow: none;
+    margin: 0;
+  }
+  @page {
+    size: A4;
+    margin: 0;
+  }
+}
+
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">eBook 80 Páginas</div>
+      <div class="subtitle">Um gerador simples em HTML para montar um e-book longo, com capa, sumário, capítulos, páginas editáveis e impressão em PDF pelo navegador.</div><div class="panel">
+    <h3>Dados do eBook</h3>
+    <label for="bookTitle">Título</label>
+    <input id="bookTitle" value="Guia Prático de Urgências e Emergências em Odontologia" />
+
+    <label for="bookSubtitle">Subtítulo</label>
+    <textarea id="bookSubtitle">Protocolos rápidos para agir com segurança no consultório, com consulta objetiva, doses e condutas passo a passo.</textarea>
+
+    <label for="bookAuthor">Autor</label>
+    <input id="bookAuthor" value="Dr. Orlando" />
+  </div>
+
+  <div class="panel">
+    <h3>Estrutura</h3>
+    <div class="row">
+      <div>
+        <label for="pageCount">Total de páginas</label>
+        <input id="pageCount" type="number" min="10" max="200" value="80" />
+      </div>
+      <div>
+        <label for="chapterCount">Capítulos</label>
+        <input id="chapterCount" type="number" min="1" max="30" value="10" />
+      </div>
+    </div>
+
+    <label for="baseTheme">Tema do conteúdo</label>
+    <input id="baseTheme" value="urgências, emergências, protocolos clínicos, medicamentos e condutas práticas" />
+
+    <div class="buttons">
+      <button class="primary" onclick="generateBook()">Gerar eBook</button>
+      <button class="secondary" onclick="window.print()">Salvar em PDF / Imprimir</button>
+      <button class="ghost" onclick="saveBook()">Salvar conteúdo no navegador</button>
+      <button class="ghost" onclick="loadBook()">Carregar conteúdo salvo</button>
+    </div>
+    <div class="hint">Dica: depois de gerar, toque/click em qualquer página e edite o texto direto na tela. No final, use a opção de imprimir para salvar como PDF.</div>
+  </div>
+
+  <div class="panel">
+    <h3>Capítulos</h3>
+    <div id="chaptersForm"></div>
+    <div class="buttons">
+      <button class="ghost" onclick="buildChapterInputs()">Atualizar campos</button>
+    </div>
+    <div class="mini">Você pode renomear os capítulos e o sistema espalha o conteúdo pelas 80 páginas.</div>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <div>
+      <h2 style="margin:0 0 4px;">Pré-visualização do eBook</h2>
+      <div class="info">Estrutura pronta para 80 páginas em A4. Editável e exportável em PDF.</div>
+    </div>
+    <div class="info" id="status">Aguardando geração...</div>
+  </div>
+
+  <div id="bookPreview" class="book-wrap"></div>
+</main>
+
+  </div>  <script>
+    function defaultChapterTitle(i) {
+      const presets = [
+        'Visão Geral e Preparação do Consultório',
+        'Anamnese Rápida e Triagem de Risco',
+        'Síncope e Mal-estar Súbito',
+        'Hemorragias e Controle Inicial',
+        'Reações Alérgicas e Anafilaxia',
+        'Asma, Broncoespasmo e Dispneia',
+        'Convulsões e Alteração do Nível de Consciência',
+        'Hipoglicemia, Hiperglicemia e Emergências Metabólicas',
+        'Dor Aguda, Infecção e Medicamentos',
+        'Checklists Finais, Fluxogramas e Condutas Rápidas'
+      ];
+      return presets[i - 1] || `Capítulo ${i}`;
+    }
+
+    function buildChapterInputs() {
+      const count = parseInt(document.getElementById('chapterCount').value || '10', 10);
+      const container = document.getElementById('chaptersForm');
+      container.innerHTML = '';
+
+      for (let i = 1; i <= count; i++) {
+        const wrap = document.createElement('div');
+        wrap.style.marginBottom = '12px';
+        wrap.innerHTML = `
+          <label for="chapter_${i}">Capítulo ${i}</label>
+          <input id="chapter_${i}" value="${defaultChapterTitle(i)}" />
+        `;
+        container.appendChild(wrap);
+      }
+    }
+
+    function getChapters() {
+      const count = parseInt(document.getElementById('chapterCount').value || '10', 10);
+      const chapters = [];
+      for (let i = 1; i <= count; i++) {
+        const el = document.getElementById(`chapter_${i}`);
+        chapters.push(el ? el.value.trim() || `Capítulo ${i}` : `Capítulo ${i}`);
+      }
+      return chapters;
+    }
+
+    function loremForChapter(title, theme, index) {
+      return `Este bloco foi criado para o tema ${theme}.\n\nNeste capítulo, o foco é ${title.toLowerCase()}. A proposta aqui é entregar conteúdo objetivo, aplicável e direto ao ponto, com linguagem clara e estrutura visual de consulta rápida.\n\nPágina ${index}: desenvolva aqui protocolos, sinais de alerta, critérios de decisão, doses de medicamentos, fluxos de atendimento, erros comuns e condutas práticas.\n\nVocê pode substituir este texto por conteúdo original do seu livro, mantendo um estilo limpo, profissional e fácil de revisar.`;
+    }
+
+    function createPage(content, pageNumber, options = {}) {
+      const page = document.createElement('section');
+      page.className = `page ${options.cover ? 'cover' : ''}`;
+
+      if (options.cover) {
+        page.innerHTML = `
+          <div class="editable-tag">EDITÁVEL</div>
+          <div contenteditable="true">
+            <h1>${options.title}</h1>
+            <h2>${options.subtitle}</h2>
+            <div class="author">${options.author}</div>
+          </div>
+          <div class="page-number">${pageNumber}</div>
+        `;
+        return page;
+      }
+
+      if (options.toc) {
+        page.innerHTML = `
+          <div class="editable-tag">EDITÁVEL</div>
+          <div contenteditable="true">
+            <div class="chapter-badge">SUMÁRIO</div>
+            <h3>Conteúdo do eBook</h3>
+            <div class="toc-list">${options.tocItems}</div>
+          </div>
+          <div class="page-number">${pageNumber}</div>
+        `;
+        return page;
+      }
+
+      page.innerHTML = `
+        <div class="editable-tag">EDITÁVEL</div>
+        <div contenteditable="true">
+          ${options.chapter ? `<div class="chapter-badge">${options.chapter}</div>` : ''}
+          ${options.heading ? `<h3>${options.heading}</h3>` : ''}
+          <p>${content}</p>
+        </div>
+        <div class="page-number">${pageNumber}</div>
+      `;
+      return page;
+    }
+
+    function generateBook() {
+      const title = document.getElementById('bookTitle').value.trim() || 'Meu eBook';
+      const subtitle = document.getElementById('bookSubtitle').value.trim() || 'Subtítulo';
+      const author = document.getElementById('bookAuthor').value.trim() || 'Autor';
+      const totalPages = parseInt(document.getElementById('pageCount').value || '80', 10);
+      const theme = document.getElementById('baseTheme').value.trim() || 'tema livre';
+      const chapters = getChapters();
+      const preview = document.getElementById('bookPreview');
+      preview.innerHTML = '';
+
+      const safeTotal = Math.max(10, totalPages);
+      const reservedPages = 2; // capa + sumário
+      const contentPages = safeTotal - reservedPages;
+      const pagesPerChapter = Math.max(1, Math.floor(contentPages / chapters.length));
+
+      preview.appendChild(createPage('', 1, {
+        cover: true,
+        title,
+        subtitle,
+        author
+      }));
+
+      let tocItems = '';
+      let currentPageReference = 3;
+      chapters.forEach((ch, i) => {
+        tocItems += `<div class="toc-item"><span>${i + 1}. ${ch}</span><span>${currentPageReference}</span></div>`;
+        currentPageReference += pagesPerChapter;
+      });
+
+      preview.appendChild(createPage('', 2, {
+        toc: true,
+        tocItems
+      }));
+
+      let pageNumber = 3;
+      let produced = 2;
+
+      chapters.forEach((chapter, chapterIndex) => {
+        for (let j = 0; j < pagesPerChapter && produced < safeTotal; j++) {
+          const heading = j === 0 ? chapter : `${chapter} — Continuação`;
+          const content = loremForChapter(chapter, theme, pageNumber);
+          preview.appendChild(createPage(content, pageNumber, {
+            chapter: `Capítulo ${chapterIndex + 1}`,
+            heading
+          }));
+          pageNumber++;
+          produced++;
+        }
+      });
+
+      while (produced < safeTotal) {
+        preview.appendChild(createPage(
+          `Página complementar para anexos, checklist, referências, casos clínicos, exercícios ou conteúdo extra.\n\nUse esta área para expandir o material do seu eBook com mais profundidade e deixar o arquivo fechado exatamente com ${safeTotal} páginas.`,
+          pageNumber,
+          {
+            chapter: 'Material Extra',
+            heading: 'Complemento Final'
+          }
+        ));
+        pageNumber++;
+        produced++;
+      }
+
+      document.getElementById('status').textContent = `eBook gerado com ${safeTotal} páginas.`;
+    }
+
+    function saveBook() {
+      const data = {
+        title: document.getElementById('bookTitle').value,
+        subtitle: document.getElementById('bookSubtitle').value,
+        author: document.getElementById('bookAuthor').value,
+        pageCount: document.getElementById('pageCount').value,
+        chapterCount: document.getElementById('chapterCount').value,
+        theme: document.getElementById('baseTheme').value,
+        previewHTML: document.getElementById('bookPreview').innerHTML,
+        chapters: getChapters()
+      };
+      localStorage.setItem('ebook80_data', JSON.stringify(data));
+      document.getElementById('status').textContent = 'Conteúdo salvo no navegador.';
+    }
+
+    function loadBook() {
+      const raw = localStorage.getItem('ebook80_data');
+      if (!raw) {
+        document.getElementById('status').textContent = 'Nenhum conteúdo salvo encontrado.';
+        return;
+      }
+      const data = JSON.parse(raw);
+      document.getElementById('bookTitle').value = data.title || '';
+      document.getElementById('bookSubtitle').value = data.subtitle || '';
+      document.getElementById('bookAuthor').value = data.author || '';
+      document.getElementById('pageCount').value = data.pageCount || '80';
+      document.getElementById('chapterCount').value = data.chapterCount || '10';
+      document.getElementById('baseTheme').value = data.theme || '';
+      buildChapterInputs();
+      (data.chapters || []).forEach((chapter, index) => {
+        const el = document.getElementById(`chapter_${index + 1}`);
+        if (el) el.value = chapter;
+      });
+      document.getElementById('bookPreview').innerHTML = data.previewHTML || '';
+      document.getElementById('status').textContent = 'Conteúdo carregado com sucesso.';
+    }
+
+    buildChapterInputs();
+    generateBook();
+  </script></body>
+</html>
